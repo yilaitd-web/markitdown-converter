@@ -50,28 +50,37 @@ requirements.txt        Python 依赖清单 / Python dependencies
 
 ## 📥 下载安装 / Download & Install
 
-1. 前往 [Releases](https://github.com/yilaitd-web/markitdown-converter/releases) 页面 / Go to [Releases](https://github.com/yilaitd-web/markitdown-converter/releases)
-2. 下载最新版本的安装包 / Download the latest installer (e.g. `MarkItDown-Converter-Setup-v1.1.4.exe`)
-3. 双击运行安装程序，按向导完成安装 / Run the installer and follow the wizard
+1. 在 [GitHub Releases](https://github.com/yilaitd-web/markitdown-converter/releases) 选择版本，从 **Assets** 下载安装包（`.exe`）。<br>
+   Choose a release on GitHub Releases and download the Windows installer (`.exe`) from **Assets**.
+2. 运行前，按下方说明核对该版本的安装包。<br>
+   Before running the installer, verify it against the same release as described below.
+3. 确认文件来源和校验结果无误后，双击安装包并按向导操作。<br>
+   Once you trust the source and the checksum matches, double-click the installer and follow the wizard.
 
 ## 🔐 安装包完整性验证 / Integrity Verification
 
-所有发布文件均附带 SHA-256 校验和与 GPG 签名，防止下载过程中被篡改。
-All release files ship with SHA-256 checksums and a GPG signature to detect tampering.
+### SHA-256
 
-### 方式一：SHA-256 校验 / Option 1: SHA-256
+以 [v1.2.2](https://github.com/yilaitd-web/markitdown-converter/releases/tag/v1.2.2) 为例，在安装包所在文件夹打开 PowerShell，运行以下命令。其他版本请替换为实际下载的文件名。<br>
+For [v1.2.2](https://github.com/yilaitd-web/markitdown-converter/releases/tag/v1.2.2), open PowerShell in the download folder and run the command below. For other versions, substitute the exact installer filename.
 
 ```powershell
-Get-FileHash "MarkItDown-Converter-Setup-v1.1.4.exe" -Algorithm SHA256
+Get-FileHash .\MarkItDownConverter_Setup_v1.2.2.exe -Algorithm SHA256
 ```
 
-将输出与 [`SHA256SUMS.txt`](./SHA256SUMS.txt) 中公布的哈希值对比，两者一致即表明文件完整。
-Compare the output with the hash published in [`SHA256SUMS.txt`](./SHA256SUMS.txt).
+将输出中的 `Hash` 与**同一版本发布页上该安装包的 SHA-256** 逐位比对，字母大小写不影响结果。若不一致，请勿运行安装包。<br>
+Compare the full `Hash` value with the **SHA-256 for that installer on the same release page**. Letter case does not matter. If the values differ, do not run the installer.
 
-### 方式二：GPG 签名验证（推荐）/ Option 2: GPG Verification (recommended)
+> 仓库根目录的 [`SHA256SUMS.txt`](./SHA256SUMS.txt) 只列出 v1.1.4 的文件，不能用于校验 v1.2.2。<br>
+> The repository's [`SHA256SUMS.txt`](./SHA256SUMS.txt) lists only v1.1.4 files. It does not cover v1.2.2.
 
-发布者的 GPG 公钥已保存在本仓库 [`keys/release-signing-key.asc`](./keys/release-signing-key.asc)：
-The publisher's GPG public key is committed at [`keys/release-signing-key.asc`](./keys/release-signing-key.asc):
+### GPG 签名 / GPG signatures
+
+仅当校验表列出所下载的文件，且有对应的签名文件时，才适用以下步骤。v1.2.2 的发布附件未提供独立的 GPG 签名，请使用上面的 SHA-256 校验。<br>
+Use these steps only if a checksum manifest lists your download and has a matching detached signature. The v1.2.2 release assets do not include a detached GPG signature. Use the SHA-256 instructions above for that release.
+
+以 v1.1.4 为例，先通过可信渠道核对[发布公钥](./keys/release-signing-key.asc)的指纹。将校验表中列出的文件放在仓库根目录，在该目录用装有 GnuPG 和 `sha256sum` 的 Bash 依次运行以下命令。签名验证失败时，请勿继续。<br>
+For v1.1.4, confirm the [release key](./keys/release-signing-key.asc) fingerprint through a trusted channel. Place the files listed in the manifest in the repository root and run these commands there in Bash with GnuPG and `sha256sum` installed. Stop if signature verification fails.
 
 ```bash
 gpg --import keys/release-signing-key.asc
@@ -81,15 +90,10 @@ sha256sum -c SHA256SUMS.txt
 
 > 公钥指纹 / Fingerprint：`EB35 A51D BF23 C7C5 B64E 807A 3CA4 11B8 02EE FF79`
 
-> ⚠️ 本安装包使用 GPG 签名保障完整性，未购买商业代码签名证书；Windows SmartScreen 首次运行时如显示"未知发布者"，请点击"更多信息 → 仍要运行"。商业代码签名证书需向 DigiCert、Sectigo 等 CA 付费申请并完成身份验证。
-> ⚠️ The installer is integrity-protected via GPG but is not commercially code-signed; if SmartScreen shows "unknown publisher", click "More info → Run anyway". A commercial code-signing certificate requires paid application and identity verification with a CA such as DigiCert or Sectigo.
-
 ## 🔏 代码签名策略 / Code Signing Policy
 
-本项目已申请 SignPath Foundation 免费代码签名（审核中），完整的签名策略（团队角色、构建流程、签名范围）见 [SIGNING.md](./SIGNING.md)。
-This project has applied for free code signing from the SignPath Foundation (pending approval). The full signing policy (team roles, build process, signing scope) is documented in [SIGNING.md](./SIGNING.md).
-
-**Free code signing provided by SignPath.io, certificate by SignPath Foundation.**
+SHA-256 用于核对文件内容，GPG 签名用于验证校验表，两者都不是 Windows 发布者签名。构建流程和签名状态见 [SIGNING.md](./SIGNING.md)。<br>
+SHA-256 checks file contents. A GPG signature authenticates the checksum manifest against a trusted key. Neither is a Windows publisher signature. See [SIGNING.md](./SIGNING.md) for the build process and signing status.
 
 ## 🔒 隐私说明 / Privacy
 
@@ -102,8 +106,8 @@ This program will not transfer any information to other networked systems unless
 
 ## 📖 使用说明 / Documentation
 
-使用说明书随 Release 附件提供：`MarkItDown-Converter-UserManual-v1.1.4-zh.pdf`。
-The user manual ships with each release: `MarkItDown-Converter-UserManual-v1.1.4-zh.pdf`.
+请在对应版本的 [Releases](https://github.com/yilaitd-web/markitdown-converter/releases) 页面查看 **Assets** 下的 PDF 使用说明书。<br>
+Look under **Assets** on the corresponding release page for the PDF user guides.
 
 ## 📋 系统要求 / Requirements
 
