@@ -1,22 +1,21 @@
 # 代码签名策略 / Code Signing Policy
 
-本项目签署并发布 Windows 安装包，签名方式如下说明。
-This project signs and distributes Windows installer packages as described below.
+## Windows 安装包 / Windows installers
 
-**状态 / Status**：已申请 SignPath Foundation 免费代码签名（申请中 / application submitted, pending approval）。
-**Free code signing provided by SignPath.io, certificate by SignPath Foundation.**
+[GitHub Actions 工作流](./.github/workflows/build-installer.yml) 从本仓库的源代码构建 Windows 安装包（`.exe`）。当前工作流未启用 SignPath 签名步骤。<br>
+The [GitHub Actions workflow](./.github/workflows/build-installer.yml) builds Windows installers (`.exe`) from this repository's source code. The SignPath signing step is disabled in the current workflow.
 
-## 将签名的内容 / What Will Be Signed
+## 按版本验证 / Release-specific verification
 
-- 发布在 [GitHub Releases](https://github.com/yilaitd-web/markitdown-converter/releases) 上的 Windows 安装包（.exe）。
-- Windows installers (.exe) published on [GitHub Releases](https://github.com/yilaitd-web/markitdown-converter/releases).
+请以对应版本的发布说明和附件为准。[v1.2.2](https://github.com/yilaitd-web/markitdown-converter/releases/tag/v1.2.2) 的发布说明提供了安装包的 SHA-256。仓库中的 [GPG 签名](./SHA256SUMS.txt.asc) 对应 [v1.1.4 校验表](./SHA256SUMS.txt)，不覆盖 v1.2.2 安装包。<br>
+Check the release notes and assets for your version. The [v1.2.2 release notes](https://github.com/yilaitd-web/markitdown-converter/releases/tag/v1.2.2) provide the installer's SHA-256. The [detached GPG signature](./SHA256SUMS.txt.asc) is for the [v1.1.4 checksum manifest](./SHA256SUMS.txt), not the v1.2.2 installer.
 
-## 构建与签名流程 / Build and Signing Process
+文件校验不能代替 Windows 代码签名。若要查看安装包的 Windows 签名状态，请在文件所在目录打开 PowerShell，运行以下命令（以 v1.2.2 为例），查看 `Status` 和 `SignerCertificate`。<br>
+File integrity checks do not replace Windows code signing. To inspect the installer's Windows signature, run this command in PowerShell from the download folder and review `Status` and `SignerCertificate`. This example uses v1.2.2.
 
-- 安装包由 [GitHub Actions](.github/workflows/build-installer.yml) 从本仓库的源代码自动构建。
-- Installers are built from this repository's source code by [GitHub Actions](.github/workflows/build-installer.yml).
-- 仅 CI 构建产物会提交给 SignPath 签名；签名私钥由 SignPath 保存在硬件安全模块（HSM）中，本项目不持有私钥。
-- Only CI-built artifacts are submitted to SignPath for signing. The private key is held by SignPath on a Hardware Security Module (HSM); this project never possesses the key.
+```powershell
+Get-AuthenticodeSignature .\MarkItDownConverter_Setup_v1.2.2.exe | Format-List Status, SignerCertificate
+```
 
 ## 团队角色 / Team Roles
 
